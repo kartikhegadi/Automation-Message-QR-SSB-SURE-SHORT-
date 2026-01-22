@@ -1,0 +1,43 @@
+import pandas as pd
+from telegram import Bot
+import schedule
+import time
+
+# Replace with your bot token and chat ID (or group ID)
+BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
+CHAT_ID = "YOUR_CHAT_ID_HERE"  # for group use negative numbers
+
+bot = Bot(token=BOT_TOKEN)
+
+# Load Excel
+excel_file = "ssb_messages.xlsx"
+df = pd.read_excel(excel_file)
+
+# Function to send messages
+def send_wat_srt():
+    global df
+    if df.empty:
+        print("No more messages to send!")
+        return
+    
+    # Get first row
+    wat = df.iloc[0]['WAT']
+    srt = df.iloc[0]['SRT']
+    
+    # Send messages
+    bot.send_message(chat_id=CHAT_ID, text=f"WAT: {wat}")
+    bot.send_message(chat_id=CHAT_ID, text=f"SRT: {srt}")
+    
+    print(f"Sent WAT: {wat} | SRT: {srt}")
+    
+    # Remove the sent row and save Excel
+    df = df.iloc[1:]
+    df.to_excel(excel_file, index=False)
+
+# Schedule every hour
+schedule.every().hour.do(send_wat_srt)
+
+print("Bot is running... Sending messages every hour.")
+while True:
+    schedule.run_pending()
+    time.sleep(10)
